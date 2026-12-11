@@ -27,7 +27,7 @@ jobs:
       - name: Merge upstream sources
         run: |
           echo "=== Fetching upstream sources ==="
-          node merge.mjs
+          node scripts/merge.mjs
 
       - name: Check for changes
         id: check
