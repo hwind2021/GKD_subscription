@@ -17,12 +17,12 @@
 
 - **GitHub 源**（需梯子）：
   ```
-  https://raw.githubusercontent.com/hwind2021/GKD_subscription/main/dist/gkd.json5
+  https://raw.githubusercontent.com/hwind2021/GKD_subscription/master/dist/gkd.json5
   ```
 
 - **jsDelivr 源**（国内可用，延迟约 24h）：
   ```
-  https://fastly.jsdelivr.net/gh/hwind2021/GKD_subscription@main/dist/gkd.json5
+  https://fastly.jsdelivr.net/gh/hwind2021/GKD_subscription@master/dist/gkd.json5
   ```
 
 - **npmmirror 源**（国内推荐）：
