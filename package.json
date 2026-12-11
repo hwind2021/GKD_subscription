@@ -1,0 +1,19 @@
+{
+  "name": "hwind2021-gkd-subscription",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsx scripts/build.ts",
+    "merge": "tsx scripts/merge.ts",
+    "check": "tsx scripts/check-update.ts"
+  },
+  "dependencies": {
+    "@gkd-kit/tools": "^0.1.0"
+  },
+  "devDependencies": {
+    "json5": "^2.2.3",
+    "tsx": "^4.7.0",
+    "typescript": "^5.4.0"
+  }
+}

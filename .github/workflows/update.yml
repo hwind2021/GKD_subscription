@@ -1,0 +1,124 @@
+name: Auto Update GKD Subscription
+
+on:
+  schedule:
+    # 每天北京时间 03:00 运行 (UTC 19:00)
+    - cron: '0 19 * * *'
+  workflow_dispatch:  # 支持手动触发
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: |
+          npm install -g pnpm
+          pnpm install --registry=https://registry.npmmirror.com || pnpm install
+
+      - name: Run merge script
+        id: merge
+        run: |
+          echo "=== Fetching upstream sources ==="
+          # 直接用 Node.js 运行合并脚本（避免 tsx 依赖问题）
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const https = require('https');
+
+            const DIST = path.join(process.cwd(), 'dist');
+            const MERGED = path.join(process.cwd(), '.merged');
+            fs.mkdirSync(MERGED, { recursive: true });
+
+            function fetch(url) {
+              return new Promise((resolve, reject) => {
+                https.get(url, { timeout: 30000 }, (res) => {
+                  if (res.statusCode !== 200) { reject(new Error('HTTP ' + res.statusCode)); return; }
+                  let data = '';
+                  res.on('data', c => data += c);
+                  res.on('end', () => resolve(data));
+                }).on('error', reject);
+              });
+            }
+
+            function parseJson5(text) {
+              return JSON.parse(text
+                .replace(/\/\/.*$/gm, '')
+                .replace(/\/\*[\s\S]*?\*\//g, '')
+                .replace(/,\s*([}\]])/g, '\$1'));
+            }
+
+            async function main() {
+              const sources = [
+                { name: 'Lin-arm/GKD_subscription', url: 'https://raw.githubusercontent.com/Lin-arm/GKD_subscription/main/dist/gkd.json5', type: 'primary' },
+                { name: 'Lin-arm/gkd-Rules', url: 'https://raw.githubusercontent.com/Lin-arm/gkd-Rules/main/dist/gkd.json5', type: 'supplementary' },
+              ];
+
+              const fetched = [];
+              for (const src of sources) {
+                try {
+                  console.log('[fetch] ' + src.name);
+                  const text = await fetch(src.url);
+                  const data = parseJson5(text);
+                  fetched.push({ ...src, data });
+                  fs.writeFileSync(path.join(MERGED, src.name.replace(/[/\.]/g, '_') + '.json5'), JSON.stringify(data, null, 2));
+                  console.log('[fetch] ' + src.name + ' OK, ' + Object.keys(data.apps || {}).length + ' apps');
+                } catch (e) {
+                  console.warn('[fetch] ' + src.name + ' failed: ' + e.message);
+                }
+              }
+
+              if (fetched.length === 0) { console.error('All sources failed'); process.exit(1); }
+
+              // Merge: primary + supplementary overwrite
+              const primary = fetched.find(s => s.type === 'primary') || fetched[0];
+              const merged = JSON.parse(JSON.stringify(primary.data));
+
+              for (const src of fetched) {
+                if (src.type === 'primary') continue;
+                for (const [pkg, rules] of Object.entries(src.data.apps || {})) {
+                  if (merged.apps[pkg]) {
+                    console.log('[merge] overwrite: ' + pkg + ' from ' + src.name);
+                  } else {
+                    console.log('[merge] new: ' + pkg + ' from ' + src.name);
+                  }
+                  merged.apps[pkg] = rules;
+                }
+              }
+
+              fs.writeFileSync(path.join(DIST, 'gkd.json5'), JSON.stringify(merged, null, 2));
+              console.log('[done] ' + Object.keys(merged.apps || {}).length + ' apps, ' + Object.keys(merged.globalGroups || {}).length + ' global groups');
+            }
+
+            main().catch(e => { console.error(e); process.exit(1); });
+          "
+
+      - name: Check for changes
+        id: check
+        run: |
+          if git diff --quiet dist/gkd.json5; then
+            echo "changed=false" >> \$GITHUB_OUTPUT
+            echo "No changes detected"
+          else
+            echo "changed=true" >> \$GITHUB_OUTPUT
+            echo "Changes detected, will commit"
+          fi
+
+      - name: Commit and push
+        if: steps.check.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add dist/gkd.json5
+          git commit -m "chore: auto-update subscription from upstream sources"
+          git push
