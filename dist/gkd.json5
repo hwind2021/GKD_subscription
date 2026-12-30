@@ -1,7 +1,7 @@
 {
   "id": 2063576960,
   "name": "hwind2021的GKD订阅",
-  "version": 672,
+  "version": 673,
   "author": "👻",
   "checkUpdateUrl": "./gkd.version.json5",
   "supportUri": "https://github.com/Lin-arm/GKD_subscription/issues/new/choose",
@@ -41132,6 +41132,7 @@
           "rules": [
             {
               "key": 0,
+              "name": "商家接单",
               "activityIds": "com.sankuai.waimai.platform.machpro.container.WMMPActivity",
               "matches": "@[text=\"完成\"] -n ViewGroup >(1,7) [text=\"商家已接单\" || text=\"等待商家接单\"]",
               "snapshotUrls": [
@@ -41141,13 +41142,15 @@
             },
             {
               "key": 1,
+              "name": "支付完成",
               "action": "clickCenter",
               "activityIds": "com.meituan.android.hybridcashier.HybridCashierActivity",
-              "matches": "[text=\"支付成功\"] >(5,7) @[visibleToUser=true][text=\"完成\"] <<n [vid=\"mil_container\"]",
+              "matches": "@Button[text=\"完成\"][clickable=true] < View[index=parent.childCount.minus(1)] <n View <<(4-n) View - TextView < View <<(3-n) WebView[text=\"支付成功\"][visibleToUser=true] <<2 [vid=\"mil_container\"]",
               "snapshotUrls": [
                 "https://i.gkd.li/i/14392284",
                 "https://i.gkd.li/i/26628762"
-              ]
+              ],
+              "exampleUrls": "https://e.gkd.li/9acdeb13-14f3-4cc3-b083-4fa68ed4daac"
             }
           ]
         },
@@ -41235,6 +41238,22 @@
               "matches": "@ImageView[clickable=true][visibleToUser=true] + [text=\"正在讲解\"]",
               "exampleUrls": "https://e.gkd.li/d7119268-6710-4bf4-a46c-eaefa4105791",
               "snapshotUrls": "https://i.gkd.li/i/16359035"
+            }
+          ]
+        },
+        {
+          "key": 5,
+          "name": "功能类-付款后自动点击完成",
+          "fastQuery": true,
+          "rules": [
+            {
+              "key": 0,
+              "name": "支付完成",
+              "action": "clickCenter",
+              "activityIds": "com.meituan.android.hybridcashier.HybridCashierActivity",
+              "matches": "@Button[text=\"完成\"][clickable=true] < View[index=parent.childCount.minus(1)] <n View <<(4-n) View - TextView < View <<(3-n) WebView[text=\"支付成功\"][visibleToUser=true] <<2 [vid=\"mil_container\"]",
+              "snapshotUrls": "https://i.gkd.li/i/36926773",
+              "exampleUrls": "https://e.gkd.li/8a020236-79f2-4af5-9959-67fc43f75b74"
             }
           ]
         }
@@ -68925,11 +68944,12 @@
                 ".client.ui.CustomScanActivity",
                 "com.mcloud.login.ui.ConfirmLoginTvActivity"
               ],
-              "matches": "[vid=\"iv_close\"]",
+              "matches": "[vid=\"iv_close\" || vid=\"gmp_bottom_close_btn\"]",
               "snapshotUrls": [
                 "https://i.gkd.li/i/13627826",
                 "https://i.gkd.li/i/14549523",
-                "https://i.gkd.li/i/14732062"
+                "https://i.gkd.li/i/14732062",
+                "https://i.gkd.li/i/36983119"
               ]
             },
             {
@@ -68982,6 +69002,21 @@
               "activityIds": ".client.ui.MenuActivity",
               "matches": "[vid=\"btn_push_notice_close_dialog\"]",
               "snapshotUrls": "https://i.gkd.li/i/14882447"
+            }
+          ]
+        },
+        {
+          "key": 6,
+          "name": "评价提示",
+          "fastQuery": true,
+          "activityIds": ".client.ui.MenuActivity",
+          "rules": [
+            {
+              "key": 0,
+              "name": "我的->[横幅气泡]",
+              "matches": "[text*=\"评价\"] <<(6-n) WebView + [vid=\"ivClose\"][clickable=true]",
+              "snapshotUrls": "https://i.gkd.li/i/36983818",
+              "exampleUrls": "https://e.gkd.li/cbf70d28-63cb-4811-afd9-debc00a50393"
             }
           ]
         }
